@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sendsure: stop rewriting that text, send it in 30 seconds</title>
+<style>
+:root{--ink:#14213d;--page:#eef4ff;--line:#c9d6f0;--soft:#53627f;--blue:#2f7bf6;--blue2:#5b5cf0;--gray:#e6e9f0;--ok:#1aa36b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Avenir Next","Segoe UI","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;background:var(--page);color:var(--ink);line-height:1.4;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;color:inherit}
+.wrap{max-width:440px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:800;font-size:20px}
+.logo span{color:var(--blue)}
+.lang{display:flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;flex-shrink:0}
+.lang button{border:0;background:transparent;padding:0 10px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
+.lang button.on{background:var(--ink);color:#fff}
+.hero{margin:10px 0 2px;font-size:15px;font-weight:600}
+h2{font-size:13.5px;margin:10px 0 5px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 11px;font-size:13.5px;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:8px;min-height:42px;font-size:13px;font-weight:700;cursor:pointer;padding:2px;line-height:1.1}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.name{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 12px;font-size:16px;background:#fff}
+.card{margin-top:14px;background:#fff;border-radius:18px;padding:14px 14px 10px;box-shadow:0 6px 24px rgba(20,33,61,.12);border:1.5px solid var(--line)}
+.kicker{font-size:13px;font-weight:800;color:var(--blue)}
+.thread{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:86%;padding:9px 12px;border-radius:18px;font-size:15.5px;overflow-wrap:anywhere;white-space:pre-wrap}
+.bub.them{background:var(--gray);align-self:flex-start;border-bottom-left-radius:5px;color:#333;font-size:14px}
+.bub.me{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;align-self:flex-end;border-bottom-right-radius:5px;font-weight:600}
+.meter{margin-top:12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mbar{flex:1;height:10px;border-radius:999px;background:var(--gray);overflow:hidden;max-width:120px}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ff5a5a)}
+.truth{margin-top:9px;background:#f3f7ff;border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
+.rule{margin-top:7px;font-size:13px;color:var(--soft);font-weight:600}
+.foot{display:flex;justify-content:space-between;font-size:12px;margin-top:9px;color:var(--soft);gap:8px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actions button,.actions a{min-height:50px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--ink);padding:4px 6px;line-height:1.15}
+.actions .main{background:var(--blue);border-color:var(--blue);color:#fff;font-size:16px}
+.actions .sent{background:var(--ok);border-color:var(--ok);color:#fff}
+.actions .wide{grid-column:1/-1}
+.toast{font-size:13px;font-weight:700;text-align:center;min-height:1.4em;margin-top:6px}
+.pro{margin-top:8px;border-top:2px solid var(--ink);padding-top:14px}
+.pro b{display:block;font-size:17px;margin-bottom:4px}
+.pro p{font-size:14px}
+.pro a{display:inline-block;margin-top:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:8px;font-size:14px}
+.note{margin-top:14px;font-size:12px;color:var(--soft)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9cc0ff;outline-offset:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Send<span>sure</span> 📤</div>
+    <div class="lang"><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-ja" onclick="setLang('ja')">日本語</button></div>
+  </header>
+  <div class="hero" data-i18n="hero"></div>
+
+  <h2 data-i18n="qSit"></h2>
+  <div class="chips" data-group="sit"></div>
+  <h2 data-i18n="qGoal"></h2>
+  <div class="chips" data-group="goal"></div>
+  <h2 data-i18n="qVibe"></h2>
+  <div class="chips" data-group="vibe"></div>
+  <h2 data-i18n="qStare"></h2>
+  <div class="seg" data-group="stare">
+    <button data-v="1"></button><button data-v="10"></button><button data-v="30"></button><button data-v="60"></button>
+  </div>
+  <h2 data-i18n="qName"></h2>
+  <input class="name" id="name" maxlength="20" autocomplete="off" data-i18n-placeholder="namePh">
+
+  <div class="card" id="card">
+    <div class="kicker" data-i18n="kicker"></div>
+    <div class="thread">
+      <div class="bub them" id="rThem"></div>
+      <div class="bub me" id="rMe" role="status"></div>
+    </div>
+    <div class="meter"><span id="rMeter"></span><span class="mbar" aria-hidden="true"><i id="rBar"></i></span></div>
+    <div class="truth" id="rTruth"></div>
+    <div class="rule" data-i18n="rule"></div>
+    <div class="foot"><span id="rCount"></span><span>sendsure</span></div>
+  </div>
+
+  <div class="actions">
+    <button class="main" id="copy" data-i18n="copyBtn"></button>
+    <button id="shuffle" data-i18n="shuffleBtn"></button>
+    <button class="wide" id="sent"></button>
+    <button class="wide" id="prompt" data-i18n="promptBtn"></button>
+    <a class="wide" id="share" target="_blank" rel="noopener" data-i18n="shareBtn"></a>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <div class="pro">
+    <b data-i18n="proTitle"></b>
+    <p data-i18n="proBody"></p>
+    <a href="【有料版URL】" data-i18n="proBtn"></a>
+  </div>
+  <p class="note" data-i18n="note"></p>
+</div>
+
+<script type="application/json" id="i18n">
+{"en":{
+"hero":"Rewriting one text for 20 minutes? Pick the moment, get an honest reply you can send right now.",
+"qSit":"What did they send?",
+"qGoal":"What do you want to say?",
+"qVibe":"Your vibe",
+"qStare":"How long have you been staring at it?",
+"qName":"Their name (optional)",
+"namePh":"e.g. Sam",
+"s_q":"❓ A question","s_plan":"📅 An invite / plans","s_light":"😂 A meme / \"haha\"","s_deep":"💬 Something long or emotional","s_quiet":"🔕 Nothing. They went quiet",
+"them_q":"so what are you up to this weekend?","them_plan":"wanna get dinner friday?","them_light":"[sends a meme] lol this is so you","them_deep":"[a long message about their day]","them_quiet":"(no new message for a few days)",
+"g_yes":"👍 Yes / keep it going","g_later":"⏳ Not now, but later","g_no":"🙅 No, kindly",
+"v_warm":"😊 Warm","v_chill":"😌 Chill","v_play":"😄 Playful",
+"m1":"1 min","m10":"10 min","m30":"30 min","m60":"1 h+",
+"kicker":"📤 Send this",
+"r_q_yes_0":"Good question! Honestly: ___. What about you?",
+"r_q_yes_1":"Ooh, ___ for sure. You?",
+"r_q_later_0":"Good question, let me think and get back to you tonight!",
+"r_q_later_1":"Ha, I need a minute on that one. Will reply properly later!",
+"r_q_no_0":"Honestly, I'd rather not get into that one, but thanks for asking!",
+"r_q_no_1":"I'll pass on that one, but happy to talk about anything else!",
+"r_plan_yes_0":"Yes! I'm in. Does ___ work for you?",
+"r_plan_yes_1":"I'd love that. ___ works for me, how about you?",
+"r_plan_later_0":"I'd love to, but this week is packed. Could we do next week instead?",
+"r_plan_later_1":"Can't make that one, but I'm in for another time. What does next week look like?",
+"r_plan_no_0":"Thanks so much for asking! I'm going to pass this time, but I appreciate the invite.",
+"r_plan_no_1":"That's kind of you, but I'll sit this one out. Have a great time!",
+"r_light_yes_0":"Haha this is too good. Okay, how's your week going?",
+"r_light_yes_1":"I laughed way too hard at this. What are you up to today?",
+"r_light_later_0":"Haha love it. Crazy day here, catch up later!",
+"r_light_later_1":"Saving this. Busy day, talk later!",
+"r_light_no_0":"Haha nice one!",
+"r_light_no_1":"Good one, thanks for the laugh!",
+"r_deep_yes_0":"Thank you for telling me this. I want to give it a proper reply. Can we talk tonight?",
+"r_deep_yes_1":"I read all of it and I'm really glad you shared it. I'm here. Want to call later?",
+"r_deep_later_0":"I read this and I want to answer properly, not rushed. Can I get back to you tonight?",
+"r_deep_later_1":"Thank you for sharing this. Give me a little time to reply properly, okay?",
+"r_deep_no_0":"Thank you for being honest with me. I don't think I'm the right person to help with this, but I hope you get the support you need.",
+"r_deep_no_1":"I appreciate you telling me. I need some space right now, and I wanted to be honest about it.",
+"r_quiet_yes_0":"Was just thinking about you. How's your week going?",
+"r_quiet_yes_1":"It's been a minute! Want to grab coffee this week?",
+"r_quiet_later_0":"No rush at all, just checking in. Hope your week is good!",
+"r_quiet_later_1":"Hope things are okay. Whenever you're free, I'd love to catch up.",
+"r_quiet_no_0":"I've enjoyed talking, but I don't think this is going anywhere for me. Wishing you the best!",
+"r_quiet_no_1":"I wanted to be honest: I'm going to step back. Thanks for the chats, take care!",
+"t_q":"They asked because they want to hear from you. A short answer counts as an answer.",
+"t_plan":"Plans say more than texts. Answer the plan, not the vibe.",
+"t_light":"A meme is a hello, not a test. Any reply works.",
+"t_deep":"You don't have to fix it in one text. \"I'll reply properly tonight\" is a real reply.",
+"t_quiet":"Reply speed tells you very little. People get busy. One check-in is enough, then let them make the next move.",
+"meter1":"Overthinking: 1 min. Fast!",
+"meterN":"Overthinking: {m} min on a text they'll read in 5 sec",
+"rule":"Rule: send it within 2 minutes, then put your phone face down for 20.",
+"count0":"Texts sent instead of stared at: 0",
+"countN":"Sent instead of stared at: {n} · {m} min saved",
+"sentBtn":"✅ I sent it",
+"sentDone":"✓ Sent! (tap to undo)",
+"copyBtn":"Copy reply",
+"shuffleBtn":"🔀 Another version",
+"promptBtn":"Copy prompt for ChatGPT / Claude / Gemini",
+"shareBtn":"Share on X",
+"copied":"Copied! Now send it.",
+"blankHint":"Copied! Fill in the ___ and send.",
+"sentToast":"Done. Phone face down now 📵",
+"promptText":"I overthink texts and I've been staring at this one for {m} minutes.\nThe message I got: [PASTE IT HERE]\nSituation: {sit}. What I want to say: {goal}. My vibe: {vibe}.\nPlease give me 3 short replies (under 25 words each) I can send as-is. Be honest and kind. No games, no fake waiting times, no guilt-tripping or manipulating the other person.\nThen give me one sentence on why I can stop overthinking this.",
+"shareText":"Spent {m} min overthinking one text. Sendsure got me a reply in 30 sec 📤",
+"proTitle":"Sendsure Pro ($3)",
+"proBody":"150 ready-to-send replies for 25 moments (after a first date, after a fight, saying sorry, group chats, work chats), a \"before I send\" 10-second checklist, and a prompt pack for tricky messages.",
+"proBtn":"Get Pro",
+"note":"Reply ideas only, not relationship advice. Be honest and kind; never use a text to pressure anyone. Your choices stay in this browser only."
+},
+"ja":{
+"hero":"1通の返信を20分も書き直していませんか？場面を選ぶだけで、今すぐ送れる正直な返信が出ます。",
+"qSit":"相手から来たのは？",
+"qGoal":"伝えたいことは？",
+"qVibe":"あなたの雰囲気",
+"qStare":"どのくらい悩んでいる？",
+"qName":"相手の名前（なくてもOK）",
+"namePh":"例：さき",
+"s_q":"❓ 質問","s_plan":"📅 お誘い・予定","s_light":"😂 スタンプ・「笑」","s_deep":"💬 長文・気持ちの話","s_quiet":"🔕 何も来ない（既読スルー）",
+"them_q":"週末なにしてるの？","them_plan":"金曜ごはん行かない？","them_light":"［おもしろ画像］これ完全にあなたじゃん笑","them_deep":"［今日あったことの長文］","them_quiet":"（数日、新しいメッセージなし）",
+"g_yes":"👍 OK・続けたい","g_later":"⏳ 今はムリ、また今度","g_no":"🙅 やんわり断る",
+"v_warm":"😊 あたたかく","v_chill":"😌 さらっと","v_play":"😄 ノリよく",
+"m1":"1分","m10":"10分","m30":"30分","m60":"1時間以上",
+"kicker":"📤 これを送ろう",
+"r_q_yes_0":"いい質問！正直に言うと＿＿＿かな。そっちは？",
+"r_q_yes_1":"うーん、＿＿＿かな！そっちは？",
+"r_q_later_0":"いい質問！ちょっと考えて夜に返すね！",
+"r_q_later_1":"それはちょっと考えさせて。あとでちゃんと返すね！",
+"r_q_no_0":"それはちょっと答えにくいかな、でも聞いてくれてありがとう！",
+"r_q_no_1":"それはパスで！ほかの話ならなんでも聞いて！",
+"r_plan_yes_0":"行く！＿＿＿はどう？",
+"r_plan_yes_1":"いいね、行きたい！＿＿＿なら空いてるけどどう？",
+"r_plan_later_0":"行きたいけど今週はいっぱいで…来週はどう？",
+"r_plan_later_1":"その日はむずかしいけど、また誘って！来週はどうかな？",
+"r_plan_no_0":"誘ってくれてありがとう！今回はやめておくね。声をかけてくれてうれしかった。",
+"r_plan_no_1":"ありがとう、でも今回は見送るね。楽しんできて！",
+"r_light_yes_0":"これは笑った。ところで今週どう？",
+"r_light_yes_1":"笑いすぎた。今日なにしてるの？",
+"r_light_later_0":"最高笑 今日バタバタだからまたあとで！",
+"r_light_later_1":"これ保存した。今日忙しいからまたね！",
+"r_light_no_0":"笑 いいね！",
+"r_light_no_1":"ありがとう、笑った！",
+"r_deep_yes_0":"話してくれてありがとう。ちゃんと返したいから、今夜話せる？",
+"r_deep_yes_1":"全部読んだよ。話してくれてうれしい。あとで電話する？",
+"r_deep_later_0":"読んだよ。急いで返したくないから、今夜ちゃんと返事してもいい？",
+"r_deep_later_1":"話してくれてありがとう。ちゃんと返したいから少し時間ちょうだい。",
+"r_deep_no_0":"正直に話してくれてありがとう。私では力になれそうにないけど、支えてくれる人が見つかりますように。",
+"r_deep_no_1":"話してくれてありがとう。今は少し距離を置きたくて、正直に伝えておきたかった。",
+"r_quiet_yes_0":"ちょうど思い出してた！今週どう？",
+"r_quiet_yes_1":"久しぶり！今週お茶でもどう？",
+"r_quiet_later_0":"急ぎじゃないよ、元気かなと思って。いい1週間を！",
+"r_quiet_later_1":"元気にしてる？落ち着いたらまた話そう。",
+"r_quiet_no_0":"話せて楽しかったけど、この先は難しいと思ってる。元気でね！",
+"r_quiet_no_1":"正直に言うね、少し距離を置こうと思う。今までありがとう、元気で！",
+"t_q":"聞いてくれたのは、あなたの話が聞きたいから。短い答えでも立派な返事。",
+"t_plan":"本気度は文面より「会う予定」に出る。雰囲気ではなく、予定に答えよう。",
+"t_light":"スタンプや画像は「こんにちは」の代わり。テストではないので、なんと返してもOK。",
+"t_deep":"1通で解決しなくていい。「今夜ちゃんと返すね」も立派な返事。",
+"t_quiet":"返信の速さでは、ほとんど何も分からない。人は忙しいもの。連絡は1回で十分、次は相手に任せよう。",
+"meter1":"悩んだ時間：1分。早い！",
+"meterN":"悩んだ時間：{m}分（相手が読むのは5秒）",
+"rule":"決まりごと：2分以内に送って、20分はスマホを伏せておく。",
+"count0":"悩まずに送った回数：0",
+"countN":"悩まずに送った：{n}回・{m}分を節約",
+"sentBtn":"✅ 送った",
+"sentDone":"✓ 送った！（押すと取り消し）",
+"copyBtn":"返信をコピー",
+"shuffleBtn":"🔀 別の言い方",
+"promptBtn":"ChatGPT・Gemini・Claudeに貼る指示文をコピー",
+"shareBtn":"Xでシェア",
+"copied":"コピーしました。さあ送ろう",
+"blankHint":"コピーしました。＿＿＿を埋めて送ろう",
+"sentToast":"おつかれさま。スマホを伏せよう📵",
+"promptText":"私は返信を考えすぎてしまいます。このメッセージに{m}分悩んでいます。\n来たメッセージ：［ここに貼る］\n場面：{sit}。伝えたいこと：{goal}。雰囲気：{vibe}。\nそのまま送れる短い返信（各40字以内）を3つください。正直でやさしく。駆け引き、わざと返信を遅らせる作戦、相手に罪悪感を持たせたり操ったりする言い方はなしで。\n最後に、もう考えすぎなくていい理由を1文でください。",
+"shareText":"1通の返信に{m}分悩んでた。Sendsureで30秒で返せた📤",
+"proTitle":"Sendsure Pro（$3）",
+"proBody":"25の場面（初デートのあと、けんかのあと、謝るとき、グループ、仕事のチャット）でそのまま送れる返信150個、送る前の10秒チェックリスト、むずかしいメッセージ用の指示文パックつき。",
+"proBtn":"有料版を見る",
+"note":"返信の案であり、恋愛の助言ではありません。正直に、やさしく。相手に圧をかけるために使わないでください。選んだ内容はこのブラウザの中だけに保存されます。"
+}}
+</script>
+<script>
+var DICT = JSON.parse(document.getElementById('i18n').textContent);
+var LANG = 'en';
+var OPTS = {sit:['q','plan','light','deep','quiet'], goal:['yes','later','no'], vibe:['warm','chill','play'], stare:['1','10','30','60']};
+var PREFIX = {sit:'s_', goal:'g_', vibe:'v_'};
+var state = {sit:'plan', goal:'yes', vibe:'warm', stare:'30', name:'Sam', alt:0, sent:0, saved:0, sentNow:false};
+var cur = '', toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function t(k){ var d = DICT[LANG] || DICT.en; return d[k] != null ? d[k] : (DICT.en[k] || k); }
+function fmt(s, o){ return s.replace(/\{(\w+)\}/g, function(m, k){ return o[k] != null ? o[k] : m; }); }
+function save(){ try{ localStorage.setItem('sendsure', JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    var v = JSON.parse(localStorage.getItem('sendsure') || 'null');
+    if (!v || typeof v !== 'object') return;
+    Object.keys(OPTS).forEach(function(k){ if (OPTS[k].indexOf(String(v[k])) >= 0) state[k] = String(v[k]); });
+    if (typeof v.name === 'string') state.name = v.name.slice(0, 20);
+    if (v.alt === 0 || v.alt === 1) state.alt = v.alt;
+    if (typeof v.sent === 'number' && v.sent >= 0 && v.sent < 1e6) state.sent = Math.floor(v.sent);
+    if (typeof v.saved === 'number' && v.saved >= 0 && v.saved < 1e8) state.saved = Math.floor(v.saved);
+  }catch(e){}
+}
+function label(k){ return t(PREFIX[k] + state[k]).replace(/^\S+\s/, ''); }
+
+function reply(){
+  var s = t(['r', state.sit, state.goal, state.alt].join('_'));
+  var name = state.name.replace(/\s+/g, ' ').trim();
+  var v = state.vibe, soft = state.sit === 'deep';
+  if (LANG === 'en'){
+    if (v === 'chill'){ s = s.replace(/!/g, '.'); if (!/^I(\'|\s)/.test(s)) s = s.charAt(0).toLowerCase() + s.slice(1); }
+    if (name){
+      var g = v === 'chill' ? 'hey ' + name + ', ' : soft ? 'Hey ' + name + ', ' : v === 'play' ? name + '!! ' : 'Hey ' + name + '! ';
+      if (g.slice(-2) === ', ' && !/^I(\'|\s)/.test(s)) s = s.charAt(0).toLowerCase() + s.slice(1);
+      s = g + s;
+    }
+    if (v === 'warm' && !soft) s += ' 😊';
+    if (v === 'play' && !soft) s += ' 🙌';
+  } else {
+    if (v === 'chill') s = s.replace(/！/g, '。').replace(/。。/g, '。');
+    if (name) s = name + (v === 'play' && !soft ? '〜！ ' : '、') + s;
+    if (v === 'warm' && !soft) s += '😊';
+    if (v === 'play' && !soft) s += '🙌';
+  }
+  return s;
+}
+
+function render(){
+  cur = reply();
+  var m = +state.stare;
+  $('rThem').textContent = t(['them', state.sit].join('_'));
+  $('rMe').textContent = cur;
+  $('rMeter').textContent = m <= 1 ? t('meter1') : fmt(t('meterN'), {m: m});
+  $('rBar').style.width = Math.min(100, m / 60 * 100) + '%';
+  $('rTruth').textContent = t(['t', state.sit].join('_'));
+  $('rCount').textContent = state.sent ? fmt(t('countN'), {n: state.sent, m: state.saved}) : t('count0');
+  $('sent').textContent = t(state.sentNow ? 'sentDone' : 'sentBtn');
+  $('sent').classList.toggle('sent', state.sentNow);
+  var text = fmt(t('shareText'), {m: m >= 60 ? 60 : m});
+  $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text + (/^https?:$/.test(location.protocol) ? ' ' + location.href : ''));
+}
+
+function paint(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){ el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+  $('lang-en').classList.toggle('on', LANG === 'en');
+  $('lang-ja').classList.toggle('on', LANG === 'ja');
+  document.querySelectorAll('.chips[data-group]').forEach(function(box){
+    var k = box.getAttribute('data-group');
+    box.innerHTML = '';
+    OPTS[k].forEach(function(v){
+      var b = document.createElement('button');
+      b.textContent = t(PREFIX[k] + v);
+      b.className = state[k] === v ? 'on' : '';
+      b.onclick = function(){ state[k] = v; state.alt = 0; state.sentNow = false; save(); paint(); };
+      box.appendChild(b);
+    });
+  });
+  document.querySelectorAll('.seg button').forEach(function(b){
+    var v = b.getAttribute('data-v');
+    b.textContent = t(['m', v].join(''));
+    b.classList.toggle('on', v === state.stare);
+  });
+  render();
+}
+function setLang(l){ LANG = l; try{ localStorage.setItem('sendsure-lang', l); }catch(e){} paint(); }
+function toast(k){ $('toast').textContent = t(k); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ $('toast').textContent = ''; }, 2400); }
+function copy(text, msg){
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast(msg); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  try{
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function(){ toast(msg); }, fallback);
+    else fallback();
+  }catch(e){ fallback(); }
+}
+
+document.querySelectorAll('.seg button').forEach(function(b){
+  b.onclick = function(){ state.stare = b.getAttribute('data-v'); save(); paint(); };
+});
+$('name').oninput = function(){ state.name = this.value.slice(0, 20); save(); render(); };
+$('copy').onclick = function(){ copy(cur, /___|＿＿＿/.test(cur) ? 'blankHint' : 'copied'); };
+$('shuffle').onclick = function(){ state.alt = state.alt ? 0 : 1; state.sentNow = false; save(); render(); };
+$('sent').onclick = function(){
+  var m = +state.stare;
+  if (state.sentNow){ state.sent = Math.max(0, state.sent - 1); state.saved = Math.max(0, state.saved - m); state.sentNow = false; }
+  else { state.sent += 1; state.saved += m; state.sentNow = true; toast('sentToast'); }
+  save(); render();
+};
+$('prompt').onclick = function(){
+  copy(fmt(t('promptText'), {m: state.stare, sit: label('sit'), goal: label('goal'), vibe: label('vibe')}), 'copied');
+};
+
+(function init(){
+  var saved = null;
+  try{ saved = localStorage.getItem('sendsure-lang'); }catch(e){}
+  if (saved === 'en' || saved === 'ja') LANG = saved;
+  else LANG = /^ja/i.test(navigator.language || '') ? 'ja' : 'en';
+  load();
+  state.sentNow = false;
+  $('name').value = state.name;
+  paint();
+  var proA = document.querySelector('.pro a'); if (proA.getAttribute('href').charAt(0) === '【') proA.parentNode.style.display = 'none';
+})();
+</script>
+</body>
+</html>
